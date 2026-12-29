@@ -1,0 +1,28 @@
+name: Perbarui situs
+on:
+  push:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  situs:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Ambil versi terbaru
+        run: |
+          git clone --depth 1 --branch gurulogi https://github.com/muslimfootballersbandung/Member.git sumber
+          test -s sumber/situs/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: sumber/situs
+      - id: pages
+        uses: actions/deploy-pages@v4
